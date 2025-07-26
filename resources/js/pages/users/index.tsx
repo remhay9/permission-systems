@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { usePermission } from '@/hooks/user-permissions';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { User } from '@/types/users';
@@ -19,6 +20,8 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function Users({ users }: { users: User }) {
 	const { flash } = usePage<{ flash: { message?: string } }>().props;
+
+	const { can } = usePermission();
 
 	useEffect(() => {
 		if (flash.message) {
@@ -40,9 +43,11 @@ export default function Users({ users }: { users: User }) {
 					<CardHeader className="flex items-center justify-between">
 						<CardTitle>Users Management</CardTitle>
 						<CardAction>
-							<Link href={'users/create'}>
-								<Button variant={'default'}>Add New</Button>
-							</Link>
+							{can('create users') && (
+								<Link href={'users/create'}>
+									<Button variant={'default'}>Add New</Button>
+								</Link>
+							)}
 						</CardAction>
 					</CardHeader>
 					<hr />
@@ -73,14 +78,18 @@ export default function Users({ users }: { users: User }) {
 										</TableCell>
 										<TableCell>{user.created_at}</TableCell>
 										<TableCell>
-											<Link href={`/users/${user.id}/edit`}>
-												<Button variant={'outline'} size={'sm'}>
-													Edit
+											{can('update users') && (
+												<Link href={`/users/${user.id}/edit`}>
+													<Button variant={'outline'} size={'sm'}>
+														Edit
+													</Button>
+												</Link>
+											)}
+											{can('delete users') && (
+												<Button className="m-2" variant={'destructive'} size={'sm'} onClick={() => deleteUser(user.id)}>
+													Delete
 												</Button>
-											</Link>
-											<Button className="m-2" variant={'destructive'} size={'sm'} onClick={() => deleteUser(user.id)}>
-												Delete
-											</Button>
+											)}
 										</TableCell>
 									</TableRow>
 								))}

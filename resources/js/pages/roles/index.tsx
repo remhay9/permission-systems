@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { usePermission } from '@/hooks/user-permissions';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Role } from '@/types/role_permission';
@@ -19,6 +20,8 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function Roles({ roles }: { roles: Role }) {
 	const { flash } = usePage<{ flash: { message?: string } }>().props;
+
+	const { can } = usePermission();
 
 	useEffect(() => {
 		if (flash.message) {
@@ -40,9 +43,11 @@ export default function Roles({ roles }: { roles: Role }) {
 					<CardHeader className="flex items-center justify-between">
 						<CardTitle>Roles Management</CardTitle>
 						<CardAction>
-							<Link href={'roles/create'}>
-								<Button variant={'default'}>Add New</Button>
-							</Link>
+							{can('create roles') && (
+								<Link href={'roles/create'}>
+									<Button variant={'default'}>Add New</Button>
+								</Link>
+							)}
 						</CardAction>
 					</CardHeader>
 					<hr />
@@ -71,14 +76,18 @@ export default function Roles({ roles }: { roles: Role }) {
 										</TableCell>
 										<TableCell>{role.created_at}</TableCell>
 										<TableCell>
-											<Link href={`/roles/${role.id}/edit`}>
-												<Button variant={'outline'} size={'sm'}>
-													Edit
+											{can('update roles') && (
+												<Link href={`/roles/${role.id}/edit`}>
+													<Button variant={'outline'} size={'sm'}>
+														Edit
+													</Button>
+												</Link>
+											)}
+											{can('delete roles') && (
+												<Button className="m-2" variant={'destructive'} size={'sm'} onClick={() => deleteRole(role.id)}>
+													Delete
 												</Button>
-											</Link>
-											<Button className="m-2" variant={'destructive'} size={'sm'} onClick={() => deleteRole(role.id)}>
-												Delete
-											</Button>
+											)}
 										</TableCell>
 									</TableRow>
 								))}

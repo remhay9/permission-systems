@@ -6,6 +6,7 @@ import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogT
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { usePermission } from '@/hooks/user-permissions';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Permission, SinglePermission } from '@/types/role_permission';
@@ -25,6 +26,8 @@ export default function Permissions({ permissions }: { permissions: Permission }
 	const [openAddPermissionDialog, setOpenAddPermissionDialog] = useState(false);
 	const [openEditPermissionDialog, setOpenEditPermissionDialog] = useState(false);
 	const { flash } = usePage<{ flash: { message?: string } }>().props;
+
+	const { can } = usePermission();
 
 	useEffect(() => {
 		if (flash.message) {
@@ -80,14 +83,16 @@ export default function Permissions({ permissions }: { permissions: Permission }
 					<CardHeader className="flex items-center justify-between">
 						<CardTitle>Permissions Management</CardTitle>
 						<CardAction>
-							<Button
-								variant={'default'}
-								onClick={() => {
-									setOpenAddPermissionDialog(true);
-								}}
-							>
-								Add New
-							</Button>
+							{can('create permissions') && (
+								<Button
+									variant={'default'}
+									onClick={() => {
+										setOpenAddPermissionDialog(true);
+									}}
+								>
+									Add New
+								</Button>
+							)}
 						</CardAction>
 					</CardHeader>
 					<hr />
@@ -108,17 +113,21 @@ export default function Permissions({ permissions }: { permissions: Permission }
 										<TableCell>{permission.name}</TableCell>
 										<TableCell>{permission.created_at}</TableCell>
 										<TableCell>
-											<Button variant={'outline'} size={'sm'} onClick={() => edit(permission)}>
-												Edit
-											</Button>
-											<Button
-												className="m-2"
-												variant={'destructive'}
-												size={'sm'}
-												onClick={() => deletePermission(permission.id)}
-											>
-												Delete
-											</Button>
+											{can('update permissions') && (
+												<Button variant={'outline'} size={'sm'} onClick={() => edit(permission)}>
+													Edit
+												</Button>
+											)}
+											{can('delete permissions') && (
+												<Button
+													className="m-2"
+													variant={'destructive'}
+													size={'sm'}
+													onClick={() => deletePermission(permission.id)}
+												>
+													Delete
+												</Button>
+											)}
 										</TableCell>
 									</TableRow>
 								))}

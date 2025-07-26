@@ -12,21 +12,25 @@ const mainNavItems: NavItem[] = [
 		title: 'Dashboard',
 		href: '/dashboard',
 		icon: LayoutGrid,
+		permission: 'view dashboard',
 	},
 	{
 		title: 'Permissions',
 		href: '/permissions',
 		icon: Lock,
+		permission: 'view any permissions',
 	},
 	{
 		title: 'Roles',
 		href: '/roles',
 		icon: LockKeyhole,
+		permission: 'view any roles',
 	},
 	{
 		title: 'Users',
 		href: '/users',
 		icon: Users,
+		permission: 'view any users',
 	},
 ];
 
